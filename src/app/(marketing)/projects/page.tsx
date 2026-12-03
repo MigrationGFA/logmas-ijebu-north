@@ -33,6 +33,17 @@ interface Project {
 
 const PROJECTS: Project[] = [
   {
+    id: "proj-7",
+    title: "Asphalting of Ilese Mosque-Aledo-Tolgate Road (Old Epe Road)",
+    category: "Roads & Transport",
+    ward: "Ward 8 (Ilese)",
+    location: "Ilese, Old Epe Road",
+    status: "Completed",
+    completionDate: "Nov 2026",
+    description: "Asphalting of the Ilese Mosque-Aledo-Tolgate Road (Old Epe Road). The completed 0.6km stretch, delivered on 30 November 2026, marks the completion of the first phase of the 1.25km rehabilitation of this busy road by the administration of Hon. Folusho Joseph Badejo, Executive Chairman, Ijebu North East LGA.",
+    impact: "Restores smooth, all-season passage for residents, traders and motorists along the Old Epe Road corridor in Ilese.",
+  },
+  {
     id: "proj-1",
     title: "the LGA - Olodo Agrarian Corridor Road Grading & Culvert Construction",
     category: "Roads & Transport",
