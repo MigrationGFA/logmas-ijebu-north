@@ -558,7 +558,7 @@ function ServicesSection() {
                               : (s.code || "").toLowerCase() === "street_naming"
                                 ? "From \u20a6150,000"
                                 : fee > 0
-                                  ? `\u20a6${fee.toLocaleString()}`
+                                  ? `\u20a6${fee.toLocaleString("en-NG")}`
                                   : s.feeDescription || "Variable Tariff"}
                           </span>
                         </div>

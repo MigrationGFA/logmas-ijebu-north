@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Menu,
   X,
@@ -204,7 +204,14 @@ export function SiteHeader() {
   const [open, setOpen] = useState(false);
   const [hovered, setHovered] = useState<string | null>(null);
 
-  const isAuthenticated = !!tokenManager.getAccessToken();
+  // Auth must NOT be read during render: the server has no token, so a
+  // render-time read renders "Sign in" on the server and "Dashboard" in the
+  // browser, a hydration mismatch on every public page. Start logged out
+  // (identical on both renders), then correct it just after mount.
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  useEffect(() => {
+    setIsAuthenticated(!!tokenManager.getAccessToken());
+  }, []);
 
   const { services: servicesData, isLoading } = useServices();
 

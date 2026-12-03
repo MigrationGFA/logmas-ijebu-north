@@ -47,14 +47,20 @@ function PaymentResultPage() {
   // return_url carries NO query params at all, so we fall back to the reference
   // stashed in sessionStorage before the redirect. That stash is only cleared
   // once a payment reaches a terminal state.
-  const storedReference =
-    typeof window !== "undefined"
-      ? sessionStorage.getItem(PAYMENT_REFERENCE_KEY)
-      : null;
-  const storedProvider =
-    typeof window !== "undefined"
-      ? sessionStorage.getItem(PAYMENT_PROVIDER_KEY)
-      : null;
+  // The stash must NOT be read during render: the server render has no
+  // sessionStorage, so a render-time read starts the browser with a
+  // reference the server never had, a hydration mismatch. Start empty
+  // (identical on both renders) and fill from sessionStorage after mount;
+  // the verify effect below waits for stashLoaded when the URL carries no
+  // reference of its own.
+  const [storedReference, setStoredReference] = useState<string | null>(null);
+  const [storedProvider, setStoredProvider] = useState<string | null>(null);
+  const [stashLoaded, setStashLoaded] = useState(false);
+  useEffect(() => {
+    setStoredReference(sessionStorage.getItem(PAYMENT_REFERENCE_KEY));
+    setStoredProvider(sessionStorage.getItem(PAYMENT_PROVIDER_KEY));
+    setStashLoaded(true);
+  }, []);
 
   const urlReference =
     searchParams.get("reference") ?? searchParams.get("trxref");
@@ -82,6 +88,9 @@ function PaymentResultPage() {
   const mirroredToUrlRef = useRef(false);
 
   useEffect(() => {
+    // With no reference in the URL, wait until the stash has been read
+    // before deciding there is no payment to verify.
+    if (!urlReference && !stashLoaded) return;
     if (!reference) {
       setState("error");
       setMessage(
@@ -241,7 +250,7 @@ function PaymentResultPage() {
     return () => {
       cancelled = true;
     };
-  }, [reference, paymentProvider, router]);
+  }, [reference, paymentProvider, router, stashLoaded, urlReference]);
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
