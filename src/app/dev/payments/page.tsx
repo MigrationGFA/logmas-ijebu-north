@@ -233,6 +233,11 @@ export default function PaymentTestPage() {
 
   const parsedAmount = Number(amount);
   const amountValid = Number.isFinite(parsedAmount) && parsedAmount > 0;
+  // Hydration gate: the server render and the first client render must be
+  // identical, but the test key only exists in sessionStorage after mount.
+  // Until keyLoaded flips, every action stays disabled on BOTH renders;
+  // afterwards the real !testKey condition takes over.
+  const controlsDisabled = !keyLoaded || !testKey;
   const emailValid = email.trim().length > 3 && email.includes("@");
 
   const startPollingFor = (reference: string) => {
@@ -430,7 +435,7 @@ export default function PaymentTestPage() {
               Confirms the merchant key works against GPay before any payment
               is attempted.
             </p>
-            <Button onClick={runAccess} disabled={accessLoading || !testKey}>
+            <Button onClick={runAccess} disabled={accessLoading || controlsDisabled}>
               {accessLoading ? "Checking..." : "Check access"}
             </Button>
             {accessError && (
@@ -451,7 +456,7 @@ export default function PaymentTestPage() {
             </p>
             <Button
               onClick={runCard}
-              disabled={cardLoading || !testKey || !amountValid || !emailValid}
+              disabled={cardLoading || controlsDisabled || !amountValid || !emailValid}
             >
               {cardLoading ? "Creating..." : "Create card checkout"}
             </Button>
@@ -499,7 +504,7 @@ export default function PaymentTestPage() {
             </p>
             <Button
               onClick={runDynamic}
-              disabled={dynamicLoading || !testKey || !amountValid || !emailValid}
+              disabled={dynamicLoading || controlsDisabled || !amountValid || !emailValid}
             >
               {dynamicLoading ? "Creating..." : "Create transfer account"}
             </Button>
@@ -571,7 +576,7 @@ export default function PaymentTestPage() {
               </div>
               <Button
                 onClick={() => void runVerify(verifyReference)}
-                disabled={verifyLoading || !testKey || !verifyReference.trim()}
+                disabled={verifyLoading || controlsDisabled || !verifyReference.trim()}
               >
                 {verifyLoading ? "Verifying..." : "Verify now"}
               </Button>
@@ -613,7 +618,7 @@ export default function PaymentTestPage() {
             <Button
               variant="outline"
               onClick={runWebhookLog}
-              disabled={webhookLoading || !testKey}
+              disabled={webhookLoading || controlsDisabled}
             >
               {webhookLoading ? "Loading..." : "Refresh webhook log"}
             </Button>
