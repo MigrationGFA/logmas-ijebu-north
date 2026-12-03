@@ -217,14 +217,31 @@ export interface OnlinePaymentInitResponse {
   isFullPayment?: boolean;
 }
 
+/**
+ * A one-shot dynamic virtual account minted for exactly one invoice payment
+ * (GPay Paystack module, behind the invoice-scoped backend doors below).
+ * Expires 30 minutes after creation and settles automatically — the payer
+ * transfers the exact `amount` to `accountNumber` and the payment confirms
+ * via GET /payments/verify/:reference, no treasurer step.
+ */
+export interface DynamicAccountResponse {
+  accountNumber: string;
+  bankName: string;
+  accountName: string;
+  /** Exact transfer amount in naira. */
+  amount: number;
+  reference: string;
+  /** ISO-8601 expiry (30 minutes from creation). */
+  expiresAt: string;
+  message?: string;
+}
+
 export interface PublicPaymentInitRequest {
   serviceId: string;
   fullName: string;
   email: string;
   phone: string;
-}
-
-export interface PublicPaymentInitResponse {
+}export interface PublicPaymentInitResponse {
   paymentUrl: string;
   reference: string;
   accessCode?: string;
@@ -685,6 +702,38 @@ initializePublicInvoicePayment: async (
 ): Promise<OnlinePaymentInitResponse> => {
   return await api.post<OnlinePaymentInitResponse>(
     `/invoices/public/${invoiceNumber}/initialize`,
+    email ? { email } : {},
+  );
+},
+
+/**
+ * Authenticated dynamic (30-min, auto-confirm) transfer account for an
+ * existing invoice. POST /invoices/:id/dynamic-account.
+ * The account is minted for the exact invoice balance; settlement is
+ * polled through the shared verify route (verifyPayment).
+ */
+createDynamicAccount: async (
+  id: string,
+): Promise<DynamicAccountResponse> => {
+  return await api.post<DynamicAccountResponse>(
+    `/invoices/${encodeURIComponent(id)}/dynamic-account`,
+    {},
+  );
+},
+
+/**
+ * Public dynamic (30-min, auto-confirm) transfer account for an existing
+ * invoice (the /pay/:invoiceNumber link): no account needed. Mirrors the
+ * public card door — when the backend has no email for the payer it
+ * answers EMAIL_REQUIRED and the pay page asks for one, then retries.
+ * POST /invoices/public/:id/dynamic-account.
+ */
+createPublicDynamicAccount: async (
+  id: string,
+  email?: string,
+): Promise<DynamicAccountResponse> => {
+  return await api.post<DynamicAccountResponse>(
+    `/invoices/public/${encodeURIComponent(id)}/dynamic-account`,
     email ? { email } : {},
   );
 },

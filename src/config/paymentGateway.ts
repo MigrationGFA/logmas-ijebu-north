@@ -1,16 +1,22 @@
 /**
  * Payment provider routing for the two supported gateways.
  *
- *   - "paystack" : legacy routes  -> POST /invoices/:id/pay-online,
+ *   - "paystack" : our backend's invoice doors -> POST /invoices/:id/pay-online,
  *                                     POST /invoices/public/initialize,
  *                                     GET  /payments/verify/:reference
+ *                  (The backend now runs these through the GPay Paystack
+ *                  module; the frontend contract — routes, response shapes
+ *                  and this verify path — is unchanged, so dynamic-account
+ *                  references verify here too.)
  *   - "gpay"     : Mastercard MPGS -> POST /payments/gpay/initialize/:invoiceNumber,
  *                                     POST /payments/gpay/public/initialize,
  *                                     GET  /payments/gpay/verify/:reference
+ *                  (Parked; not selected anywhere.)
  *
- * GPay returns a COMPLETE checkout URL, while Paystack returns a base URL that the
- * caller has to extend with "/payment/verify". That difference is handled by
- * `getCheckoutUrl`, which every redirect must go through.
+ * GPay (MPGS) returns a COMPLETE checkout URL, while the invoice doors
+ * return a base URL that the caller has to extend with "/payment/verify".
+ * That difference is handled by `getCheckoutUrl`, which every redirect
+ * must go through.
  *
  * The provider cannot be derived from a reference, so it is written to
  * sessionStorage next to the reference at init time and read back after the

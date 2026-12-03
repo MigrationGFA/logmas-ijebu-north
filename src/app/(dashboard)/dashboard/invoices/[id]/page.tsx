@@ -62,6 +62,7 @@ import { useBankAccount } from "@/hooks/queries/useBankAccount";
 
 import { tokenManager } from "@/services/apiAuth";
 import { invoicesService } from "@/services/apiInvoice";
+import { DynamicAccountPanel } from "@/components/payments/DynamicAccountPanel";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ErrorState } from "@/components/ui/ErrorState";
@@ -801,6 +802,12 @@ export default function InvoiceDetail({
                       <Link2 className="h-4 w-4 mr-1.5" /> Pay online
                     </TabsTrigger>
                   )}
+                  {isPayer && (
+                    <TabsTrigger value="dynamic">
+                      <Landmark className="h-4 w-4 mr-1.5" /> Transfer
+                      (instant account)
+                    </TabsTrigger>
+                  )}
                   {/* Bank Transfer tab: OFF for now (see
                       SHOW_BANK_TRANSFER_TAB). When it returns: bank transfer
                       is visible to EVERYONE with invoice access — staff/FO
@@ -860,6 +867,27 @@ export default function InvoiceDetail({
                     </Button>
                   </div>
                 </TabsContent>
+                {isPayer && (
+                  <TabsContent value="dynamic">
+                    <div className="p-4 rounded-lg border border-border/60 bg-background space-y-3">
+                      <div className="text-xs uppercase tracking-wider text-muted-foreground">
+                        Transfer (instant account)
+                      </div>
+                      <DynamicAccountPanel
+                        createAccount={() =>
+                          invoicesService.createDynamicAccount(invoiceId)
+                        }
+                        onPaid={() => {
+                          // Same end state as a card payment returning to
+                          // this page: confirm to the payer and re-pull the
+                          // invoice, which now renders as paid.
+                          toast.success("Payment confirmed!");
+                          void refetch();
+                        }}
+                      />
+                    </div>
+                  </TabsContent>
+                )}
                 {SHOW_BANK_TRANSFER_TAB && (
                 <TabsContent value="transfer">
                   <div className="p-4 rounded-lg border border-border/60 bg-background space-y-3">
